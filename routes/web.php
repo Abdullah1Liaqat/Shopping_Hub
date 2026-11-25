@@ -17,5 +17,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('invitations/{invitation}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
     Route::delete('invitations/{invitation}', [TeamInvitationController::class, 'decline'])->name('invitations.decline');
 });
+use App\Http\Controllers\ProductController;
 
-require __DIR__.'/settings.php';
+Route::get('/shop', [ProductController::class, 'index'])->name('shop');
+require __DIR__ . '/settings.php';
