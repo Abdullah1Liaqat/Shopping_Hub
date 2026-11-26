@@ -16,6 +16,7 @@ const addToCart = (id: number) => {
                 <a href="/shop" class="text-xl font-bold">My Shop</a>
                 <div class="flex gap-4 text-sm">
                     <a href="/cart">Cart ({{ cartCount }})</a>
+                    <a href="/track">Track order</a>
                     <a href="/login">Log in</a>
                     <a href="/register">Register</a>
                 </div>
