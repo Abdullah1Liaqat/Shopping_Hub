@@ -43,6 +43,6 @@ class OrderController extends Controller
             }
         }
 
-        return back();
+        return back()->with('success', 'Order marked as ' . $order->status);
     }
 }

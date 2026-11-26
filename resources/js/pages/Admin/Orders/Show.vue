@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ShopLayout from '@/layouts/ShopLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { confirmDialog } from '@/lib/alerts';
 
 defineOptions({ layout: ShopLayout });
 
@@ -20,7 +21,17 @@ const props = defineProps<{
 
 const form = useForm({ status: props.order.status });
 
-const save = () => {
+const save = async () => {
+    if (form.status !== 'pending') {
+        const ok = await confirmDialog({
+            title: `Mark as ${form.status}?`,
+            text: 'If the status changed, the customer gets an email.',
+            confirmText: 'Yes, update',
+        });
+
+        if (!ok) return;
+    }
+
     form.patch(`/admin/orders/${props.order.tracking_code}`, { preserveScroll: true });
 };
 </script>

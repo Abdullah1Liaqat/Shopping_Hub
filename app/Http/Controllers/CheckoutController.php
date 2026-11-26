@@ -96,6 +96,6 @@ class CheckoutController extends Controller
             report($e);
         }
 
-        return redirect()->route('orders.show', $order);
+        return redirect()->route('orders.show', $order)->with('success', 'Order placed! We emailed your tracking code.');
     }
 }

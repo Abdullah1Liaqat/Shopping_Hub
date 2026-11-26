@@ -47,6 +47,10 @@ class HandleInertiaRequests extends Middleware
             'currentTeam' => fn() => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
             'teams' => fn() => $user?->toUserTeams(includeCurrent: true) ?? [],
             'cartCount' => fn() => app(\App\Services\Cart::class)->count(),
+            'shopFlash' => fn() => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ],
         ];
     }
 }

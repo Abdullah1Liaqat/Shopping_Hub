@@ -21,7 +21,7 @@ class CartController extends Controller
     {
         $cart->add($product);
 
-        return back();
+        return back()->with('success', 'Added  to cart');
     }
 
     public function update(Request $request, Product $product, Cart $cart)
@@ -36,6 +36,6 @@ class CartController extends Controller
     {
         $cart->remove($product);
 
-        return back();
+        return back()->with('success', 'Item removed from cart');
     }
 }

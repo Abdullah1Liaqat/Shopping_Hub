@@ -1,10 +1,30 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted } from 'vue';
+import { toast } from '@/lib/alerts';
 
 const page = usePage();
 const cartCount = computed(() => (page.props.cartCount as number) ?? 0);
 const user = computed(() => (page.props.auth as any)?.user);
+
+type Flash = { success?: string; error?: string } | undefined;
+
+const showFlash = (flash: Flash) => {
+    if (flash?.success) toast.fire({ icon: 'success', title: flash.success });
+    if (flash?.error) toast.fire({ icon: 'error', title: flash.error });
+};
+
+let stopListening: (() => void) | undefined;
+
+onMounted(() => {
+    showFlash(page.props.shopFlash as Flash);
+
+    stopListening = router.on('success', (event) => {
+        showFlash((event.detail.page.props as any).shopFlash);
+    });
+});
+
+onUnmounted(() => stopListening?.());
 </script>
 
 <template>
@@ -18,6 +38,10 @@ const user = computed(() => (page.props.auth as any)?.user);
                     <template v-if="user">
                         <span>Hi, {{ user.name }}</span>
                         <a href="/my-orders">My orders</a>
+                        <template v-if="user?.is_admin">
+                            <a href="/admin/orders">Admin: Orders</a>
+                            <a href="/admin/products">Admin: Products</a>
+                        </template>
                         <Link href="/logout" method="post" as="button">Log out</Link>
                     </template>
                     <template v-else>
