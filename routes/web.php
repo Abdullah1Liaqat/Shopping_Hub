@@ -9,9 +9,10 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\TrackController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::redirect('/', '/shop')->name('home');
 
 Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
@@ -40,3 +41,12 @@ require __DIR__ . '/settings.php';
 
 Route::get('/track', [TrackController::class, 'create'])->name('track.create');
 Route::post('/track', [TrackController::class, 'store'])->middleware('throttle:10,1')->name('track.store');
+
+Route::post('/track/resend', [TrackController::class, 'resend'])->middleware('throttle:5,1')->name('track.resend');
+Route::get('/my-orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
+
+Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class])->group(function () {
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
+    Route::get('orders/{order}', [AdminOrderController::class, 'show'])->name('admin.orders.show');
+    Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('admin.orders.update');
+});

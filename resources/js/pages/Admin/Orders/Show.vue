@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import ShopLayout from '@/layouts/ShopLayout.vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+
+defineOptions({ layout: ShopLayout });
+
+const props = defineProps<{
+    order: {
+        id: number;
+        tracking_code: string;
+        name: string;
+        email: string;
+        phone: string;
+        address: string;
+        total: string;
+        status: string;
+        items: { id: number; name: string; price: string; quantity: number }[];
+    };
+}>();
+
+const form = useForm({ status: props.order.status });
+
+const save = () => {
+    form.patch(`/admin/orders/${props.order.tracking_code}`, { preserveScroll: true });
+};
+</script>
+
+<template>
+
+    <Head :title="`Order ${order.tracking_code}`" />
+
+    <div class="mx-auto max-w-3xl p-6">
+        <Link href="/admin/orders" class="text-sm text-gray-600">← All orders</Link>
+        <h1 class="mt-2 text-3xl font-bold">Order {{ order.tracking_code }}</h1>
+
+        <div class="mt-6 rounded border p-4 text-sm">
+            <p class="font-semibold">{{ order.name }}</p>
+            <p>{{ order.phone }} · {{ order.email }}</p>
+            <p class="mt-1">{{ order.address }}</p>
+        </div>
+
+        <div class="mt-6">
+            <div v-for="item in order.items" :key="item.id" class="flex justify-between border-b py-2">
+                <span>{{ item.name }} × {{ item.quantity }}</span>
+                <span>${{ (Number(item.price) * item.quantity).toFixed(2) }}</span>
+            </div>
+            <p class="mt-3 text-xl font-bold">Total: ${{ Number(order.total).toFixed(2) }}</p>
+        </div>
+
+        <div class="mt-8 flex items-center gap-3">
+            <select v-model="form.status" class="rounded border p-2">
+                <option value="pending">Order placed</option>
+                <option value="dispatched">Dispatched</option>
+                <option value="delivered">Delivered</option>
+            </select>
+            <button class="rounded bg-black px-5 py-2 text-white disabled:opacity-50" :disabled="form.processing"
+                @click="save">
+                Update status
+            </button>
+        </div>
+    </div>
+</template>

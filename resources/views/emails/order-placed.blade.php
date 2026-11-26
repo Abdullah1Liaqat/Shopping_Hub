@@ -1,0 +1,19 @@
+<x-mail::message>
+    # Thank you, {{ $order->name }}!
+
+    Your order has been placed. Your tracking code is:
+
+    **{{ $order->tracking_code }}**
+
+    <x-mail::button :url="route('orders.show', $order)">
+        Track your order
+    </x-mail::button>
+
+    @foreach ($order->items as $item)
+        - {{ $item->name }} × {{ $item->quantity }} — ${{ number_format($item->price * $item->quantity, 2) }}
+    @endforeach
+
+    **Total: ${{ number_format($order->total, 2) }}**
+
+    Keep this email so you can track your order anytime.
+</x-mail::message>

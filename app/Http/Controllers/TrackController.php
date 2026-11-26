@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Mail\TrackingCodes;
+use Illuminate\Support\Facades\Mail;
 
 class TrackController extends Controller
 {
@@ -24,5 +26,30 @@ class TrackController extends Controller
         }
 
         return redirect()->route('orders.show', $order);
+    }
+    public function resend(Request $request)
+    {
+        $data = $request->validate([
+            'email' => 'required|email',
+            'phone' => 'required|string|max:30',
+        ]);
+
+        $phone = preg_replace('/[\s\-]/', '', $data['phone']);
+
+        $orders = Order::where('email', $data['email'])
+            ->whereRaw("REPLACE(REPLACE(phone, ' ', ''), '-', '') = ?", [$phone])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        if ($orders->isNotEmpty()) {
+            try {
+                Mail::to($data['email'])->send(new TrackingCodes($orders));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return back();
     }
 }

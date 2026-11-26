@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
+use App\Mail\OrderPlaced;
+use Illuminate\Support\Facades\Mail;
 
 class CheckoutController extends Controller
 {
@@ -18,10 +20,17 @@ class CheckoutController extends Controller
         if (empty($cart->all())) {
             return redirect('/shop');
         }
+        $user = request()->user();
 
         return Inertia::render('Checkout/Index', [
             'items' => $cart->items(),
             'total' => $cart->total(),
+            'prefill' => [
+                'name' => $user?->name ?? '',
+                'email' => $user?->email ?? '',
+                'phone' => $user?->phone ?? '',
+                'address' => $user?->address ?? '',
+            ],
         ]);
     }
 
@@ -73,7 +82,19 @@ class CheckoutController extends Controller
             return $order;
         });
 
+        if ($request->user()) {
+            $request->user()->forceFill([
+                'phone' => $data['phone'],
+                'address' => $data['address'],
+            ])->save();
+        }
+
         $cart->clear();
+        try {
+            Mail::to($order->email)->send(new OrderPlaced($order->load('items')));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return redirect()->route('orders.show', $order);
     }

@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { usePage, Head, router } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const page = usePage();
 const cartCount = computed(() => (page.props.cartCount as number) ?? 0);
-const addToCart = (id: number) => {
-    router.post(`/cart/${id}`, {}, { preserveScroll: true });
-};
+const user = computed(() => (page.props.auth as any)?.user);
 </script>
 
 <template>
@@ -14,11 +12,18 @@ const addToCart = (id: number) => {
         <header class="border-b">
             <nav class="mx-auto flex max-w-6xl items-center justify-between p-4">
                 <a href="/shop" class="text-xl font-bold">My Shop</a>
-                <div class="flex gap-4 text-sm">
-                    <a href="/cart">Cart ({{ cartCount }})</a>
+                <div class="flex items-center gap-4 text-sm">
                     <a href="/track">Track order</a>
-                    <a href="/login">Log in</a>
-                    <a href="/register">Register</a>
+                    <a href="/cart">Cart ({{ cartCount }})</a>
+                    <template v-if="user">
+                        <span>Hi, {{ user.name }}</span>
+                        <a href="/my-orders">My orders</a>
+                        <Link href="/logout" method="post" as="button">Log out</Link>
+                    </template>
+                    <template v-else>
+                        <a href="/login">Log in</a>
+                        <a href="/register">Register</a>
+                    </template>
                 </div>
             </nav>
         </header>

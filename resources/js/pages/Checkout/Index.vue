@@ -4,16 +4,17 @@ import { Head, useForm } from '@inertiajs/vue3';
 
 defineOptions({ layout: ShopLayout });
 
-defineProps<{
+const props = defineProps<{
     items: { id: number; name: string; price: number; quantity: number; subtotal: number }[];
     total: number;
+    prefill: { name: string; email: string; phone: string; address: string };
 }>();
 
 const form = useForm({
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
+    name: props.prefill.name,
+    email: props.prefill.email,
+    phone: props.prefill.phone,
+    address: props.prefill.address,
 });
 
 const submit = () => {
@@ -28,6 +29,9 @@ const submit = () => {
     <div class="mx-auto grid max-w-4xl gap-8 p-6 md:grid-cols-2">
         <div>
             <h1 class="mb-4 text-3xl font-bold">Checkout</h1>
+            <p v-if="!prefill.email" class="mb-4 text-sm text-gray-600">
+                Have an account? <a href="/login" class="underline">Log in</a> to fill this in automatically.
+            </p>
 
             <p v-if="(form.errors as any).cart" class="mb-4 text-red-600">{{ (form.errors as any).cart }}</p>
 
