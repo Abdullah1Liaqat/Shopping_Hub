@@ -25,3 +25,16 @@ export const confirmDialog = async (options: {
 
     return result.isConfirmed;
 };
+
+export const promptText = async (title: string, value = ''): Promise<string | null> => {
+    const result = await Swal.fire({
+        title,
+        input: 'text',
+        inputValue: value,
+        showCancelButton: true,
+        confirmButtonColor: '#111827',
+        inputValidator: (v) => (!v.trim() ? 'Name is required' : null),
+    });
+
+    return result.isConfirmed ? String(result.value).trim() : null;
+};

@@ -6,6 +6,7 @@ import { toast } from '@/lib/alerts';
 const page = usePage();
 const cartCount = computed(() => (page.props.cartCount as number) ?? 0);
 const user = computed(() => (page.props.auth as any)?.user);
+const isAdmin = computed(() => !!page.props.isAdmin);
 
 type Flash = { success?: string; error?: string } | undefined;
 
@@ -38,9 +39,11 @@ onUnmounted(() => stopListening?.());
                     <template v-if="user">
                         <span>Hi, {{ user.name }}</span>
                         <a href="/my-orders">My orders</a>
+                        <Link href="/settings/profile">Account</Link>
                         <template v-if="user?.is_admin">
                             <a href="/admin/orders">Admin: Orders</a>
                             <a href="/admin/products">Admin: Products</a>
+                            <Link href="/admin/categories">Admin: Categories</Link>
                         </template>
                         <Link href="/logout" method="post" as="button">Log out</Link>
                     </template>

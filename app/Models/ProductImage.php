@@ -8,8 +8,8 @@ class ProductImage extends Model
 {
     protected $fillable = ['product_id', 'path', 'position'];
 
-    public function images()
+    public function product()
     {
-        return $this->hasMany(ProductImage::class)->orderBy('position');
+        return $this->belongsTo(Product::class);
     }
 }
