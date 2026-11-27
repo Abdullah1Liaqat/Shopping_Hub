@@ -53,5 +53,8 @@ Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\EnsureAdmin::cl
     Route::patch('orders/{order}', [AdminOrderController::class, 'update'])->name('admin.orders.update');
     Route::resource('products', AdminProductController::class)->except('show')->names('admin.products');
     Route::resource('categories', AdminCategoryController::class)->only(['index', 'store', 'update', 'destroy'])->names('admin.categories');
+
 });
+
+Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:10,1')->name('orders.cancel');
 

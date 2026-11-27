@@ -1,3 +1,4 @@
+@php $fmt = fn($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.'); @endphp
 <x-mail::message>
     # Thank you, {{ $order->name }}!
 
@@ -10,10 +11,10 @@
     </x-mail::button>
 
     @foreach ($order->items as $item)
-        - {{ $item->name }} × {{ $item->quantity }} — ${{ number_format($item->price * $item->quantity, 2) }}
+        - {{ $item->name }} × {{ $item->quantity }} — Rs. {{ $fmt($item->price * $item->quantity) }}
     @endforeach
 
-    **Total: ${{ number_format($order->total, 2) }}**
+    **Total: Rs. {{ $fmt($order->total) }}** (cash on delivery)
 
     Keep this email so you can track your order anytime.
 </x-mail::message>

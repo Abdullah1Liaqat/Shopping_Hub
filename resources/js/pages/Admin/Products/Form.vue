@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import ShopLayout from '@/layouts/ShopLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
-defineOptions({ layout: ShopLayout });
+defineOptions({ layout: AdminLayout });
 
 const props = defineProps<{
     product: {

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use App\Mail\OrderStatusChanged;
+use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
@@ -21,5 +23,22 @@ class OrderController extends Controller
         return Inertia::render('Orders/Show', [
             'order' => $order->load('items'),
         ]);
+    }
+
+    public function cancel(Order $order)
+    {
+        if (!$order->cancel()) {
+            return back()->with('error', 'This order can no longer be cancelled.');
+        }
+
+        $order->refresh();
+
+        try {
+            Mail::to($order->email)->send(new OrderStatusChanged($order));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return back()->with('success', 'Order cancelled');
     }
 }

@@ -15,9 +15,11 @@ class OrderStatusChanged extends Mailable
 
     public function envelope(): Envelope
     {
-        $subject = $this->order->status === 'dispatched'
-            ? 'Your order is on its way'
-            : 'Your order has been delivered';
+        $subject = match ($this->order->status) {
+            'dispatched' => 'Your order is on its way',
+            'delivered' => 'Your order has been delivered',
+            default => 'Your order has been cancelled',
+        };
 
         return new Envelope(subject: $subject . ' (' . $this->order->tracking_code . ')');
     }

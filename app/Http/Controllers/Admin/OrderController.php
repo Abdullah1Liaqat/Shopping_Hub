@@ -28,12 +28,25 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         $data = $request->validate([
-            'status' => 'required|in:pending,dispatched,delivered',
+            'status' => 'required|in:pending,dispatched,delivered,cancelled',
         ]);
 
-        $order->status = $data['status'];
-        $changed = $order->isDirty('status');
-        $order->save();
+        if ($order->status === 'cancelled') {
+            return back()->with('error', 'Cancelled orders cannot be changed.');
+        }
+
+        if ($data['status'] === 'cancelled') {
+            if (!$order->cancel(true)) {
+                return back()->with('error', 'Delivered orders cannot be cancelled.');
+            }
+
+            $order->refresh();
+            $changed = true;
+        } else {
+            $order->status = $data['status'];
+            $changed = $order->isDirty('status');
+            $order->save();
+        }
 
         if ($changed && $order->status !== 'pending') {
             try {

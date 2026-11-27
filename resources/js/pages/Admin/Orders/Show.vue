@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import ShopLayout from '@/layouts/ShopLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { confirmDialog } from '@/lib/alerts';
 
-defineOptions({ layout: ShopLayout });
+
+defineOptions({ layout: AdminLayout });
 
 const props = defineProps<{
     order: {
@@ -22,7 +23,16 @@ const props = defineProps<{
 const form = useForm({ status: props.order.status });
 
 const save = async () => {
-    if (form.status !== 'pending') {
+    if (form.status === 'cancelled') {
+        const ok = await confirmDialog({
+            title: 'Cancel this order?',
+            text: 'Items go back into stock and the customer is emailed. This cannot be undone.',
+            confirmText: 'Yes, cancel order',
+            danger: true,
+        });
+
+        if (!ok) return;
+    } else if (form.status !== 'pending') {
         const ok = await confirmDialog({
             title: `Mark as ${form.status}?`,
             text: 'If the status changed, the customer gets an email.',
@@ -59,13 +69,14 @@ const save = async () => {
         </div>
 
         <div class="mt-8 flex items-center gap-3">
-            <select v-model="form.status" class="rounded border p-2">
+            <select v-model="form.status" class="rounded border p-2" :disabled="order.status === 'cancelled'">
                 <option value="pending">Order placed</option>
                 <option value="dispatched">Dispatched</option>
                 <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
             </select>
-            <button class="rounded bg-black px-5 py-2 text-white disabled:opacity-50" :disabled="form.processing"
-                @click="save">
+            <button class="rounded bg-black px-5 py-2 text-white disabled:opacity-50"
+                :disabled="form.processing || order.status === 'cancelled'" @click="save">
                 Update status
             </button>
         </div>

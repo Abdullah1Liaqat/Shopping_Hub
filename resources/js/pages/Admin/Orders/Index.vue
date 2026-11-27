@@ -1,23 +1,22 @@
 <script setup lang="ts">
-import ShopLayout from '@/layouts/ShopLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
+import type { Paginated } from '@/types/pagination';
+import Pagination from '@/components/Pagination.vue';
 
-defineOptions({ layout: ShopLayout });
+defineOptions({ layout: AdminLayout });
+
 
 defineProps<{
-    orders: {
-        data: {
-            id: number;
-            tracking_code: string;
-            name: string;
-            phone: string;
-            total: string;
-            status: string;
-            created_at: string;
-        }[];
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    orders: Paginated<{
+        id: number;
+        tracking_code: string;
+        name: string;
+        phone: string;
+        total: string;
+        status: string;
+        created_at: string;
+    }>;
 }>();
 </script>
 
@@ -54,9 +53,6 @@ defineProps<{
             </tbody>
         </table>
 
-        <div class="mt-6 flex gap-4 text-sm">
-            <Link v-if="orders.prev_page_url" :href="orders.prev_page_url" class="underline">← Newer</Link>
-            <Link v-if="orders.next_page_url" :href="orders.next_page_url" class="underline">Older →</Link>
-        </div>
+        <Pagination :paginator="orders" />
     </div>
 </template>

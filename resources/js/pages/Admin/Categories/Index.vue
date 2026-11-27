@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ShopLayout from '@/layouts/ShopLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { confirmDialog, promptText } from '@/lib/alerts';
 import { Head, router, useForm } from '@inertiajs/vue3';
 
-defineOptions({ layout: ShopLayout });
+defineOptions({ layout: AdminLayout });
 
 type Cat = { id: number; name: string; slug: string; children?: Cat[] };
 

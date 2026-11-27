@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import ShopLayout from '@/layouts/ShopLayout.vue';
+import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { confirmDialog } from '@/lib/alerts';
+import type { Paginated } from '@/types/pagination';
+import Pagination from '@/components/Pagination.vue';
 
-defineOptions({ layout: ShopLayout });
+
+defineOptions({ layout: AdminLayout });
 
 defineProps<{
-    products: {
-        data: { id: number; name: string; price: string; stock: number; image: string | null }[];
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    products: Paginated<{ id: number; name: string; price: string; stock: number; image: string | null }>;
 }>();
 
 const remove = async (id: number, name: string) => {
@@ -62,9 +61,6 @@ const remove = async (id: number, name: string) => {
             </tbody>
         </table>
 
-        <div class="mt-6 flex gap-4 text-sm">
-            <Link v-if="products.prev_page_url" :href="products.prev_page_url" class="underline">← Newer</Link>
-            <Link v-if="products.next_page_url" :href="products.next_page_url" class="underline">Older →</Link>
-        </div>
+        <Pagination :paginator="products" />
     </div>
 </template>
