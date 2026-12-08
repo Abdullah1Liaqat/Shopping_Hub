@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
-use Inertia\Inertia;
-use Illuminate\Http\Request;
 use App\Mail\OrderStatusChanged;
+use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Inertia;
 
 class OrderController extends Controller
 {
@@ -18,23 +18,34 @@ class OrderController extends Controller
                 ->get(['id', 'tracking_code', 'total', 'status', 'created_at']),
         ]);
     }
+
     public function show(Order $order)
     {
+        $order->load('items:id,order_id,name,price,quantity', 'courier:id,name');
+
+        // Only what the customer page needs. No cost data, reasons, notes or courier phone.
         return Inertia::render('Orders/Show', [
-            'order' => $order->load('items'),
+            'order' => $order->only([
+                'id', 'tracking_code', 'name', 'email', 'phone', 'address',
+                'total', 'status', 'courier_tracking', 'delivery_fee',
+                'discount_code', 'discount_amount',
+            ]) + [
+                'courier_name' => $order->courier?->name,
+                'items' => $order->items,
+            ],
         ]);
     }
 
     public function cancel(Order $order)
     {
-        if (!$order->cancel()) {
+        if (! $order->cancel('customer_cancelled')) {
             return back()->with('error', 'This order can no longer be cancelled.');
         }
 
         $order->refresh();
 
         try {
-            Mail::to($order->email)->send(new OrderStatusChanged($order));
+            Mail::to($order->email)->queue(new OrderStatusChanged($order));
         } catch (\Throwable $e) {
             report($e);
         }

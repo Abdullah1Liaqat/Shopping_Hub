@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TrackingCodes;
 use App\Models\Order;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use App\Mail\TrackingCodes;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Inertia;
 
 class TrackController extends Controller
 {
@@ -21,12 +21,13 @@ class TrackController extends Controller
 
         $order = Order::where('tracking_code', strtoupper(trim($data['tracking_code'])))->first();
 
-        if (!$order) {
+        if (! $order) {
             return back()->withErrors(['tracking_code' => 'No order found with that code.']);
         }
 
         return redirect()->route('orders.show', $order);
     }
+
     public function resend(Request $request)
     {
         $data = $request->validate([
@@ -44,7 +45,7 @@ class TrackController extends Controller
 
         if ($orders->isNotEmpty()) {
             try {
-                Mail::to($data['email'])->send(new TrackingCodes($orders));
+                Mail::to($data['email'])->queue(new TrackingCodes($orders));
             } catch (\Throwable $e) {
                 report($e);
             }

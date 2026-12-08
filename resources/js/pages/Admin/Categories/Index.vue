@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { confirmDialog, promptText } from '@/lib/alerts';
+import { inputClass, primaryButton } from '@/lib/ui';
 import { Head, router, useForm } from '@inertiajs/vue3';
 
 defineOptions({ layout: AdminLayout });
@@ -44,39 +45,44 @@ const remove = async (cat: Cat) => {
 
     <Head title="Categories" />
 
-    <div class="mx-auto max-w-3xl p-6">
-        <h1 class="mb-6 text-3xl font-bold">Categories</h1>
+    <div class="mx-auto max-w-3xl p-4 sm:p-6">
+        <h1 class="mb-6 font-display text-3xl font-semibold text-sage-900">Categories</h1>
 
-        <div class="mb-8 flex flex-wrap items-start gap-3 rounded border p-4">
-            <div>
-                <input v-model="form.name" placeholder="Category name" class="rounded border p-2" @keyup.enter="add" />
-                <p v-if="form.errors.name" class="text-sm text-red-600">{{ form.errors.name }}</p>
+        <div class="mb-8 rounded-xl border border-sage-200 bg-sage-50 p-4">
+            <p class="mb-3 text-sm font-semibold text-sage-900">Add a category</p>
+            <div class="flex flex-wrap items-start gap-3">
+                <div class="min-w-48 flex-1">
+                    <input v-model="form.name" placeholder="Category name" :class="inputClass" @keyup.enter="add" />
+                    <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
+                </div>
+                <select v-model="form.parent_id" :class="[inputClass, 'w-auto']">
+                    <option value="">Top level</option>
+                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">Inside: {{ cat.name }}</option>
+                </select>
+                <button :class="primaryButton" :disabled="form.processing" @click="add">Add</button>
             </div>
-            <select v-model="form.parent_id" class="rounded border p-2">
-                <option value="">Top level</option>
-                <option v-for="cat in categories" :key="cat.id" :value="cat.id">Inside: {{ cat.name }}</option>
-            </select>
-            <button class="rounded bg-black px-4 py-2 text-white disabled:opacity-50" :disabled="form.processing"
-                @click="add">
-                Add
-            </button>
         </div>
 
-        <div v-for="cat in categories" :key="cat.id" class="mb-4 rounded border p-4">
-            <div class="flex items-center justify-between">
-                <span class="font-semibold">{{ cat.name }}</span>
-                <span class="space-x-3 text-sm">
-                    <button class="underline" @click="rename(cat)">Rename</button>
-                    <button class="text-red-600" @click="remove(cat)">Delete</button>
+        <p v-if="categories.length === 0"
+            class="rounded-xl border border-dashed border-sage-300 bg-white p-8 text-center text-sage-700">
+            No categories yet. Add your first one above.
+        </p>
+
+        <div v-for="cat in categories" :key="cat.id" class="mb-3 rounded-xl border border-sage-200 bg-white p-4">
+            <div class="flex items-center justify-between gap-3">
+                <span class="font-display text-lg font-semibold text-sage-900">{{ cat.name }}</span>
+                <span class="space-x-3 whitespace-nowrap text-sm">
+                    <button class="text-sage-800 underline" @click="rename(cat)">Rename</button>
+                    <button class="text-red-600 hover:underline" @click="remove(cat)">Delete</button>
                 </span>
             </div>
 
             <div v-for="child in cat.children" :key="child.id"
-                class="ml-6 mt-2 flex items-center justify-between text-sm">
-                <span>{{ child.name }}</span>
-                <span class="space-x-3">
-                    <button class="underline" @click="rename(child)">Rename</button>
-                    <button class="text-red-600" @click="remove(child)">Delete</button>
+                class="ml-4 mt-2 flex items-center justify-between gap-3 border-l-2 border-sage-200 pl-3 text-sm">
+                <span class="text-sage-900">{{ child.name }}</span>
+                <span class="space-x-3 whitespace-nowrap">
+                    <button class="text-sage-800 underline" @click="rename(child)">Rename</button>
+                    <button class="text-red-600 hover:underline" @click="remove(child)">Delete</button>
                 </span>
             </div>
         </div>

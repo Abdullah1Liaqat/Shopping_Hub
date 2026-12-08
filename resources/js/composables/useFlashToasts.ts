@@ -4,6 +4,7 @@ import { onMounted, onUnmounted } from 'vue';
 
 type Flash = { success?: string; error?: string } | undefined;
 
+// Shows the success / error messages that controllers send with ->with('success', '...')
 export function useFlashToasts() {
     const page = usePage();
 

@@ -14,8 +14,21 @@ class RegisterResponse implements RegisterResponseContract
 
     public function toResponse($request): Response
     {
-        return $request->wantsJson()
-            ? new JsonResponse(['two_factor' => false], 201)
-            : redirect()->intended(Fortify::redirects('register'));
+        if ($request->wantsJson()) {
+            return new JsonResponse(['two_factor' => false], 201);
+        }
+
+        $discount = $request->user()?->signupDiscount;
+
+        if ($discount) {
+            $request->session()->flash('signupCoupon', [
+                'userId' => $request->user()->id,
+                'code' => $discount->code,
+                'minimumSubtotal' => (float) $discount->minimum_subtotal,
+                'expiresAt' => $discount->expires_at?->toIso8601String(),
+            ]);
+        }
+
+        return redirect()->intended(Fortify::redirects('register'));
     }
 }

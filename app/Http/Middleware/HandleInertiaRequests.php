@@ -2,7 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Order;
+use App\Models\WishlistItem;
+use App\Services\Cart;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -43,15 +47,31 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
-            'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'currentTeam' => fn() => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
-            'teams' => fn() => $user?->toUserTeams(includeCurrent: true) ?? [],
-            'cartCount' => fn() => app(\App\Services\Cart::class)->count(),
-            'shopFlash' => fn() => [
+            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'currentTeam' => fn () => $user?->currentTeam ? $user->toUserTeam($user->currentTeam) : null,
+            'teams' => fn () => $user?->toUserTeams(includeCurrent: true) ?? [],
+            'cartCount' => fn () => app(Cart::class)->count(),
+            'shopFlash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
-            'isAdmin' => fn() => (bool) $request->user()?->is_admin,
+            'signupCoupon' => function () use ($request, $user): ?array {
+                $coupon = $request->session()->get('signupCoupon');
+
+                if (! $user || ! is_array($coupon) || ($coupon['userId'] ?? null) !== $user->id) {
+                    return null;
+                }
+
+                return Arr::except($coupon, ['userId']);
+            },
+            'isAdmin' => fn () => (bool) $request->user()?->is_admin,
+            'pendingOrders' => fn () => $request->user()?->is_admin
+                ? Order::where('status', 'pending')->count()
+                : 0,
+            'cartQuantities' => fn () => (object) app(Cart::class)->all(),
+            'wishlistIds' => fn () => $request->user()
+                ? WishlistItem::where('user_id', $request->user()->id)->pluck('product_id')
+                : [],
         ];
     }
 }

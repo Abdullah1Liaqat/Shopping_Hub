@@ -23,6 +23,10 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const city = computed(() => {
+    const value = user.value.city;
+    return typeof value === 'string' ? value : '';
+});
 </script>
 
 <template>
@@ -34,7 +38,7 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Update your name, email address, and delivery city"
         />
 
         <Form
@@ -69,6 +73,19 @@ const user = computed(() => page.props.auth.user);
                     placeholder="Email address"
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="city">Delivery city</Label>
+                <Input
+                    id="city"
+                    class="mt-1 block w-full"
+                    name="city"
+                    :default-value="city"
+                    autocomplete="address-level2"
+                    placeholder="City"
+                />
+                <InputError class="mt-2" :message="errors.city" />
             </div>
 
             <div class="flex items-center gap-4">

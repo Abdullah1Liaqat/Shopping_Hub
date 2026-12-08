@@ -17,4 +17,9 @@ class Category extends Model
     {
         return $this->hasMany(Category::class, 'parent_id')->orderBy('name');
     }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
 }
