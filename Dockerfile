@@ -14,8 +14,9 @@ COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && pnpm install \
-    && pnpm run build
+    && pnpm run build \
+    && chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8080
 
-CMD sh -c "php artisan migrate --force && php -S 0.0.0.0:8080 -t public"
+CMD sh -c "php artisan storage:link --force || true && php artisan migrate --force && php -S 0.0.0.0:${PORT:-8080} -t public"
