@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="app-name" content="{{ config('app.name', 'Laravel') }}">
-
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <style>
         html {
             background-color: #faf8f3;
